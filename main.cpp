@@ -3,13 +3,15 @@
 #include <string>
 #include <cstdint>
 #include <cstring>
+#include <vector>
 
-using std::cout;
 using std::cerr;
+using std::cout;
 
 constexpr int HEADER_SIZE = 54;
 
-void data_info(const std::string& file, std::uint32_t pixel_offset, std::int32_t width, std::int32_t height, std::uint16_t bit_count){
+void data_info(const std::string &file, std::uint32_t pixel_offset, std::int32_t width, std::int32_t height, std::uint16_t bit_count)
+{
     cout << "file: " << file << "\n";
     cout << "pixel_offset: " << pixel_offset << "\n";
     cout << "width: " << width << "\n";
@@ -17,13 +19,15 @@ void data_info(const std::string& file, std::uint32_t pixel_offset, std::int32_t
     cout << "bit count: " << bit_count << "\n";
 }
 
-int main(){
+int main()
+{
     const std::string file = "chaewon_and_shiro.bmp";
     char buffer[HEADER_SIZE];
-    
+
     std::ifstream input(file, std::ios::binary);
 
-    if(!input) {
+    if (!input)
+    {
         cerr << "wasn't able to open " << file << "\n";
         return 1;
     }
@@ -31,12 +35,14 @@ int main(){
     cout << "file opened.\n";
 
     input.read(buffer, sizeof(buffer));
-    if(input.gcount() != sizeof(buffer)){
-        cerr << "the "<< file << " is too small.\n";
+    if (input.gcount() != sizeof(buffer))
+    {
+        cerr << "the " << file << " is too small.\n";
         return 1;
     }
 
-    if(buffer[0] != 'B' || buffer[1] != 'M') {
+    if (buffer[0] != 'B' || buffer[1] != 'M')
+    {
         cerr << "actually, " << file << " is not a Bitmap file.\n";
         return 1;
     }
@@ -50,14 +56,42 @@ int main(){
     std::memcpy(&width, &buffer[18], sizeof(width));
     std::memcpy(&height, &buffer[22], sizeof(height));
     std::memcpy(&bit_count, &buffer[28], sizeof(bit_count));
-    
-    if(bit_count != 24) {
-        cerr << "the " << file << " is not a 24-bit Bitmap file.\n" << 
-                "bit count: " << bit_count << "\n";
+
+    if (bit_count != 24)
+    {
+        cerr << "the " << file << " is not a 24-bit Bitmap file.\n"
+             << "bit count: " << bit_count << "\n";
         return 1;
     }
 
     data_info(file, pixel_offset, width, height, bit_count);
 
+    input.seekg(0, std::ios::end);
+    int size = input.tellg();
+    cout << "file size: " << size << " bytes\n";
+    input.seekg(0, std::ios::beg);
+
+    std::vector<char> pixel_data(size);
+    input.read(pixel_data.data(), pixel_data.size());
+
+    if (input.gcount() != static_cast<std::streamsize>(pixel_data.size()))
+    {
+        cerr << "the " << file << " is too small.\n";
+        return 1;
+    }
+    
+    std::ofstream output("copy.bmp", std::ios::binary);
+    output.write(pixel_data.data(), pixel_data.size());
+
+    if (!output)
+    {
+        cerr << "wasn't able to write to copy.bmp\n";
+        return 1;
+    }
+    else
+    {
+        cout << "copy.bmp created successfully.\n";
+    }
+    
     return 0;
 }
