@@ -1,0 +1,6 @@
+# Compiled files
+*.exe
+*.o
+
+# Build folder
+build/
