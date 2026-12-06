@@ -50,6 +50,11 @@ int main(){
     std::memcpy(&width, &buffer[18], sizeof(width));
     std::memcpy(&height, &buffer[22], sizeof(height));
     std::memcpy(&bit_count, &buffer[28], sizeof(bit_count));
+    
+    if(bit_count != 24){
+        cerr << "the " << file << " is not a 24-bit Bitmap file.\n";
+        return 1;
+    }
 
     data_info(file, pixel_offset, width, height, bit_count);
 
