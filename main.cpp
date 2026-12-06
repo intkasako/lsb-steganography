@@ -31,12 +31,12 @@ int main(){
     cout << "file opened.\n";
 
     input.read(buffer, sizeof(buffer));
-    if(input.gcount() != sizeof(buffer)) {
+    if(input.gcount() != sizeof(buffer)){
         cerr << "the "<< file << " is too small.\n";
         return 1;
     }
 
-    if(buffer[0] != 'B' || buffer[1] != 'M'){
+    if(buffer[0] != 'B' || buffer[1] != 'M') {
         cerr << "actually, " << file << " is not a Bitmap file.\n";
         return 1;
     }
@@ -51,8 +51,9 @@ int main(){
     std::memcpy(&height, &buffer[22], sizeof(height));
     std::memcpy(&bit_count, &buffer[28], sizeof(bit_count));
     
-    if(bit_count != 24){
-        cerr << "the " << file << " is not a 24-bit Bitmap file.\n";
+    if(bit_count != 24) {
+        cerr << "the " << file << " is not a 24-bit Bitmap file.\n" << 
+                "bit count: " << bit_count << "\n";
         return 1;
     }
 
