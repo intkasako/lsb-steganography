@@ -10,6 +10,25 @@ using std::cout;
 
 constexpr int HEADER_SIZE = 54;
 
+char get_lsb(char byte)
+{
+    return byte & 0x01;
+}
+
+void set_lsb(char &byte, char bit)
+{
+    byte = (byte & 0xFE) | (bit & 0x01);
+}
+
+void print_bits(char letter)
+{
+    for (int i = 7; i >= 0; i--)
+    {
+        cout << static_cast<int>(get_lsb(letter >> i));
+    }
+    cout << "\n";
+}
+
 void data_info(const std::string &file, std::uint32_t pixel_offset, std::int32_t width, std::int32_t height, std::uint16_t bit_count)
 {
     cout << "file: " << file << "\n";
@@ -19,8 +38,12 @@ void data_info(const std::string &file, std::uint32_t pixel_offset, std::int32_t
     cout << "bit count: " << bit_count << "\n";
 }
 
+
+
 int main()
 {
+    print_bits('H'); // temporary test: expected 01001000
+
     const std::string file = "chaewon_and_shiro.bmp";
     char buffer[HEADER_SIZE];
 
@@ -79,7 +102,7 @@ int main()
         cerr << "the " << file << " is too small.\n";
         return 1;
     }
-    
+
     std::ofstream output("copy.bmp", std::ios::binary);
     output.write(pixel_data.data(), pixel_data.size());
 
@@ -92,6 +115,6 @@ int main()
     {
         cout << "copy.bmp created successfully.\n";
     }
-    
+
     return 0;
 }
