@@ -38,8 +38,6 @@ void data_info(const std::string &file, std::uint32_t pixel_offset, std::int32_t
     cout << "bit count: " << bit_count << "\n";
 }
 
-
-
 int main()
 {
     print_bits('H'); // temporary test: expected 01001000
@@ -101,6 +99,37 @@ int main()
     {
         cerr << "the " << file << " is too small.\n";
         return 1;
+    }
+
+    std::string message = "Hello!";
+    message.push_back('\0');
+
+    std::size_t bytes_needed = message.size() * 8;
+
+    if (pixel_offset >= pixel_data.size())
+    {
+        cerr << "the pixel offset is too large.\n";
+        return 1;
+    }
+
+    std::size_t available_bytes = pixel_data.size() - pixel_offset;
+
+    if (bytes_needed > available_bytes)
+    {
+        cerr << "the message is too long to fit in the image.\n";
+        return 1;
+    }
+
+    std::size_t pixel_index = pixel_offset;
+    for (char letter : message)
+    {
+
+        for (int i = 7; i >= 0; --i)
+        {
+            char bit = get_lsb(letter >> i);
+            set_lsb(pixel_data[pixel_index], bit);
+            ++pixel_index;
+        }
     }
 
     std::ofstream output("copy.bmp", std::ios::binary);
