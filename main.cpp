@@ -87,8 +87,8 @@ int main()
 
     data_info(file, pixel_offset, width, height, bit_count);
 
-    input.seekg(0, std::ios::end);
-    int size = input.tellg();
+    input.seekg(0, std::ios::end); //move the read position to the end of the file
+    int size = input.tellg(); //get the current position of the read pointer, which is the size of the file
     cout << "file size: " << size << " bytes\n";
     input.seekg(0, std::ios::beg);
 
@@ -134,6 +134,7 @@ int main()
 
     std::ofstream output("copy.bmp", std::ios::binary);
     output.write(pixel_data.data(), pixel_data.size());
+    output.close();
 
     if (!output)
     {
@@ -145,5 +146,35 @@ int main()
         cout << "copy.bmp created successfully.\n";
     }
 
+    //capture the message from the image
+    std::string file_encrypted = "copy.bmp";
+    std::ifstream input_encrypted(file_encrypted, std::ios::binary);
+    input_encrypted.seekg(pixel_offset, std::ios::beg);
+    char byte = input_encrypted.get();
+    std::vector<char> unencrypted_letter;
+    int counter = 0;
+    unsigned char letter = 0;
+    std::string message_encrypted;
+
+    while (true)
+    {
+        char bit = get_lsb(byte);
+        letter = (letter << 1) | bit;
+        byte = input_encrypted.get();
+        
+        counter++;
+    
+        if (counter == 8){
+            if (letter == '\0'){
+                break;
+            }
+            message_encrypted.push_back(letter);
+            letter = 0;
+            counter = 0;
+        }
+    }
+    cout << message_encrypted << '\n';
+
     return 0;
 }
+
