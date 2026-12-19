@@ -7,3 +7,9 @@ build/
 
 # Test images
 *.bmp
+
+# Experiments and IDE build output
+output/
+
+# Linux/macOS build output
+/lsb
